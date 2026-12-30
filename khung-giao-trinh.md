@@ -10,7 +10,7 @@ Một tuần thường gồm: 1 buổi lý thuyết, 3 buổi lab, 1 buổi sử
 |---|---|---|---|
 | 1 | TCP/IP, DNS, HTTP, TLS, tường lửa | TryHackMe Pre Security (khoảng 19 giờ) | Phân tích một phiên HTTPS bằng Wireshark |
 | 2 | Linux, quyền file, tiến trình, Bash; dựng lab | OverTheWire Bandit; Juice Shop chạy bằng Docker; Burp Suite Community | Lab chạy được, có ghi chú cài đặt |
-| 3 | Same-origin policy, cookie, session; tổng quan OWASP Top 10:2025 | OWASP Top 10; TryHackMe Web Application Pentesting (bắt đầu) | Bảng nối 10 nhóm lỗi với code bạn từng viết |
+| 3 | Khái niệm cốt lõi (CIA, defense in depth, zero trust, ATT&CK); same-origin policy, cookie, session; OWASP Top 10:2025 | OWASP Top 10; TryHackMe Web Application Pentesting (bắt đầu) | Bảng nối 10 nhóm lỗi với code bạn từng viết |
 | 4 | Access control, authentication | PortSwigger | Tái hiện và vá một lỗi IDOR |
 | 5 | SQL, NoSQL, command injection | PortSwigger | Vá injection, kèm test tự động |
 | 6 | XSS, CSRF, CORS, clickjacking | PortSwigger | Cấu hình CSP cho một app nhỏ |
@@ -32,7 +32,7 @@ Một tuần thường gồm: 1 buổi lý thuyết, 3 buổi lab, 1 buổi sử
 | 17 | Bảo mật CI/CD, DAST | TryHackMe DevSecOps; OWASP ZAP | Pipeline có SAST, SCA, quét secret và DAST |
 | 18 | Container và Kubernetes cơ bản | TryHackMe DevSecOps | Dockerfile và manifest đã gia cố |
 | 19 | Cloud: IAM, lưu trữ, cấu hình sai | flaws.cloud; TryHackMe Defending AWS | Báo cáo các lỗi cấu hình đã tìm được |
-| 20 | Quản lý lỗ hổng, logging, ứng cứu sự cố, ISO 27001, PCI DSS, luật dữ liệu cá nhân, bảo mật ứng dụng LLM | PortSwigger Web LLM attacks | Quy trình tiếp nhận và xử lý lỗ hổng |
+| 20 | Quản lý lỗ hổng, logging, ứng cứu sự cố, NIST, ISO 27001, PCI DSS, luật dữ liệu cá nhân, bảo mật ứng dụng LLM | PortSwigger Web LLM attacks | Quy trình tiếp nhận và xử lý lỗ hổng |
 
 ## Giai đoạn 3: Đánh giá sẵn sàng đi làm (tuần 21–24)
 
@@ -47,17 +47,24 @@ Một tuần thường gồm: 1 buổi lý thuyết, 3 buổi lab, 1 buổi sử
 
 ## Đối chiếu với roadmap.sh/cyber-security
 
-roadmap.sh hiển thị sơ đồ bằng JavaScript nên chưa đọc được trực tiếp. Bảng này dựa trên [một bản tóm tắt của bên thứ ba](https://iagodantasf.github.io/tech-studies/roadmaps/role-based/cyber-security/) và cần đối chiếu lại với sơ đồ gốc.
+Đối chiếu trực tiếp với [roadmap gốc](https://roadmap.sh/cyber-security) ngày 30/12/2026. Roadmap này dành cho ngành an ninh mạng nói chung, nên có phần được học sâu hơn và có phần bị lược bớt cho hướng AppSec.
 
-| Nhóm chủ đề | Mức học | Tuần |
+| Nhóm trên roadmap | Mức học | Tuần |
 |---|---|---|
-| Khái niệm nền tảng, mạng, hệ điều hành | Đủ dùng | 1–3 |
-| Mật mã, quản lý danh tính | Sâu ở phần web | 4, 10 |
-| Tấn công, công cụ, offensive security | Sâu ở phần web và API | 4–12, 21 |
-| Bảo mật ứng dụng và cloud | Trọng tâm | 13–19 |
-| Governance, risk, compliance | Tổng quan | 20 |
-| Defensive: SOC, forensics, threat hunting | Chỉ phần logging và ứng cứu sự cố | 20 |
-| Windows, Active Directory, mạng không dây, malware | Ngoài phạm vi | |
+| Fundamental IT Skills (phần cứng, bộ ứng dụng văn phòng) | Bỏ qua, developer thường đã biết | |
+| Operating Systems, ảo hóa | Linux đủ dùng; Windows và macOS không học riêng | 2 |
+| Networking Knowledge | Đủ dùng; bỏ topology, NAS/SAN | 1 |
+| Security: CIA, defense in depth, zero trust, Cyber Kill Chain, ATT&CK, red/blue team | Tổng quan | 3 |
+| Security: xác thực, mật mã, PKI | Sâu ở phần web | 4, 10 |
+| Security: tấn công web, OWASP, công cụ pentest | Trọng tâm | 4–12, 21 |
+| Security: chuẩn NIST, ISO, CIS; quản lý lỗ hổng; quy trình ứng cứu sự cố; SIEM và log | Tổng quan | 20 |
+| Cloud Skills and Knowledge | Đủ dùng, tập trung AWS | 19 |
+| Programming Skills | Dùng kỹ năng sẵn có; thêm Bash | 2, 13–14 |
+| CTF và chứng chỉ | CTF qua lab hằng tuần; chứng chỉ tùy chọn | |
+
+**Ngoài phạm vi:** Wi-Fi và tấn công mạng không dây, malware, reverse engineering, buffer overflow, forensics, threat hunting, lừa đảo qua yếu tố con người. Các phần này cần cho SOC hoặc red team hơn là AppSec.
+
+**Thêm so với roadmap:** secure code review, threat modeling, SAST/DAST/SCA, bảo mật CI/CD, SBOM và API. Roadmap không có các mục riêng này, nhưng tin tuyển AppSec yêu cầu.
 
 ## Nguồn học
 
