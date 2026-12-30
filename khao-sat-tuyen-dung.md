@@ -15,15 +15,15 @@ Xem ngày 30/12/2026. Mẫu chỉ có 6 tin, trong đó chắc chắn 2 tin đã
 
 | Kỹ năng | Số tin (trên 6) | Học ở tuần |
 |---|---|---|
-| Tiêu chuẩn OWASP (Top 10, ASVS...) | 5 | 3–12, 15 |
-| Công cụ quét SAST, DAST, SCA | 5 | 14, 16, 17 |
-| Bảo mật API | 5 (1 tin ghi là điểm cộng) | 9 |
-| CI/CD, DevSecOps | 4 | 17 |
-| Secure code review | 3 | 13 |
-| Threat modeling | 3 | 15 |
-| Pentest web, API, mobile | 3 | 4–12 |
-| Cloud, container, Kubernetes | 3 (1 tin ghi là điểm cộng) | 18–19 |
-| ISO 27001, PCI DSS | 2 | 20 |
+| Tiêu chuẩn OWASP (Top 10, ASVS...) | 5 | 5–14, 17 |
+| Công cụ quét SAST, DAST, SCA | 5 | 16, 18, 19 |
+| Bảo mật API | 5 (1 tin ghi là điểm cộng) | 11 |
+| CI/CD, DevSecOps | 4 | 19 |
+| Secure code review | 3 | 15 |
+| Threat modeling | 3 | 17 |
+| Pentest web, API, mobile | 3 | 6–14 |
+| Cloud, container, Kubernetes | 3 (1 tin ghi là điểm cộng) | 20–21 |
+| ISO 27001, PCI DSS | 2 | 22 |
 
 OSCP là chứng chỉ được nhắc nhiều nhất (4 tin), thường ở dạng ưu tiên. Pentest mobile xuất hiện ở 3 tin nhưng khung này chưa dạy; hãy thêm vào nếu bạn nhắm tới các công ty đó.
 

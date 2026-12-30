@@ -1,5 +1,7 @@
 # Bài kiểm tra đầu vào
 
+> Bài này đã được làm và chấm ngày 30/12/2026. Số tuần ở bảng cuối trang tính theo lịch 24 tuần ban đầu.
+
 **90 phút, 100 điểm.** Không tra cứu, không dùng AI. Mỗi câu trả lời 1–4 dòng. Không biết thì ghi "không biết": đoán mò sẽ làm lịch học sai.
 
 Gửi câu trả lời vào thread của dự án, ghi theo số câu (ví dụ `A1: ...`). Claude sẽ chấm và chỉnh lịch.
