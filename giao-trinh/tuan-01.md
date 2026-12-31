@@ -10,7 +10,7 @@
 
 | Buổi | Chủ đề | Phòng TryHackMe (Pre Security) |
 |---|---|---|
-| 1 | Hành trình của một request | Client-Server Basics; What is Networking? |
+| 1 | Dựng lab và hành trình của một request | Client-Server Basics; What is Networking? |
 | 2 | Địa chỉ IP và subnet | Intro to LAN; OSI Model |
 | 3 | TCP, UDP và cổng | Packets & Frames; Extending Your Network |
 | 4 | DNS | DNS in Detail |
@@ -18,24 +18,60 @@
 
 Phòng TryHackMe viết bằng tiếng Anh. Hãy đọc bài ở đây trước, sau đó mở phòng và dùng tính năng dịch trang của trình duyệt khi cần.
 
-## Chuẩn bị (khoảng 30 phút)
+## Buổi 1: Dựng lab và hành trình của một request
 
-Lab chạy trong một container Ubuntu trên Docker Desktop, không cần cài Ubuntu vào Windows. Mở PowerShell và tạo container tên `lab`:
+| Phần | Việc | Thời gian |
+|---|---|---|
+| 1.1 | Dựng lab bằng Docker Desktop | 60 phút |
+| 1.2 | Điều gì xảy ra khi mở một trang web | 30 phút |
+| 1.3 | Các tầng mạng | 30 phút |
+| 1.4 | Thực hành với `curl` | 60 phút |
+| 1.5 | Phòng TryHackMe | 45 phút |
+| 1.6 | Tự kiểm tra | 15 phút |
+
+### 1.1 Dựng lab (60 phút)
+
+Lab là một container Ubuntu chạy trên Docker Desktop. Bạn không cần cài Ubuntu vào Windows.
+
+**Bước 1: Cài Docker Desktop.** Đã có Docker chạy được thì sang bước 2. Mở PowerShell bằng quyền Administrator:
+
+```powershell
+wsl --install --no-distribution
+```
+
+Lệnh này bật WSL 2 để Docker dùng làm nền, không cài Ubuntu. Khởi động lại máy, rồi cài Docker Desktop từ [trang chính thức](https://docs.docker.com/desktop/setup/install/windows-install/). Nếu được hỏi, chọn WSL 2.
+
+**Bước 2: Kiểm tra Docker.** Mở Docker Desktop, chờ nó khởi động xong, rồi chạy trong PowerShell:
+
+```powershell
+docker run --rm hello-world
+```
+
+Thấy dòng `Hello from Docker!` là được.
+
+**Bước 3: Tạo container `lab`.** Vẫn trong PowerShell:
 
 ```powershell
 docker run -it --name lab --hostname lab --cap-add=NET_ADMIN --cap-add=NET_RAW ubuntu:24.04 bash
 ```
 
-Hai tùy chọn `--cap-add` cho phép dùng `iptables` và `tcpdump` bên trong container. Không có `NET_ADMIN`, bài tường lửa ở buổi 3 sẽ báo lỗi quyền.
+Dấu nhắc đổi thành `root@lab` là bạn đã ở trong container. Hai tùy chọn `--cap-add` cấp thêm quyền mạng cho container, cần cho `iptables` và `tcpdump` ở buổi 3.
 
-Dấu nhắc đổi thành `root@lab` là bạn đã ở trong container. Cài công cụ:
+**Bước 4: Cài công cụ.** Chạy bên trong container:
 
 ```bash
 apt update
-apt install -y sudo nmap dnsutils tcpdump netcat-openbsd iproute2 iptables iputils-ping curl python3 procps nano less
+apt install -y sudo nmap dnsutils tcpdump netcat-openbsd iproute2 iptables iputils-ping curl ca-certificates python3 procps nano less
 ```
 
-Cách dùng hằng ngày, chạy trong PowerShell:
+**Bước 5: Kiểm tra lab.** Cả hai lệnh phải chạy không báo lỗi:
+
+```bash
+curl -sI https://example.com | head -1     # có chữ HTTP và số 200
+iptables -L -n | head -1                   # Chain INPUT (policy ACCEPT)
+```
+
+**Dùng lab hằng ngày** (chạy trong PowerShell):
 
 | Việc | Lệnh |
 |---|---|
@@ -48,11 +84,17 @@ Cách dùng hằng ngày, chạy trong PowerShell:
 - Tắt lab không mất file hay công cụ đã cài, nhưng các chương trình đang chạy sẽ dừng.
 - `docker rm lab` **xóa hết** dữ liệu bên trong. Hãy chép bài làm ra ngoài trước.
 
-**Mọi lệnh `bash` trong tuần này chạy bên trong container**, trừ khi bài ghi là PowerShell.
+**Lỗi thường gặp:**
 
----
+| Thông báo | Cách xử lý |
+|---|---|
+| `Cannot connect to the Docker daemon` hoặc lỗi có chữ `docker_engine` | Docker Desktop chưa chạy. Mở nó lên và chờ khởi động xong |
+| `The container name "/lab" is already in use` | Container đã có sẵn. Dùng `docker start lab`, không tạo lại |
+| `iptables ... Permission denied` | Container được tạo thiếu `--cap-add=NET_ADMIN`. Chép bài ra, chạy `docker rm -f lab`, rồi làm lại từ bước 3 |
 
-## Buổi 1: Hành trình của một request
+**Từ đây, mọi khối lệnh `bash` chạy bên trong container**, trừ khi bài ghi là PowerShell.
+
+### 1.2 Điều gì xảy ra khi mở một trang web (30 phút)
 
 Bạn gõ `https://example.com` và nhấn Enter. Các bước chính là:
 
@@ -66,7 +108,7 @@ Bạn gõ `https://example.com` và nhấn Enter. Các bước chính là:
 
 Trình duyệt mới có thể dùng HTTP/3, chạy trên QUIC và UDP thay cho TCP. Trình tự trên vẫn là cách phổ biến và dễ học nhất.
 
-### Các tầng mạng
+### 1.3 Các tầng mạng (30 phút)
 
 Mỗi tầng lo một việc và không cần biết chi tiết của tầng khác. Mô hình TCP/IP có bốn tầng:
 
@@ -79,23 +121,71 @@ Mỗi tầng lo một việc và không cần biết chi tiết của tầng kh�
 
 Mô hình OSI chia thành 7 tầng. Khi nghe "tường lửa tầng 4", người ta nói về IP và cổng. "Tường lửa tầng 7" (WAF) thì đọc được cả nội dung HTTP.
 
-### Thực hành
+### 1.4 Thực hành với `curl` (60 phút)
+
+`curl` gửi request giống trình duyệt, nhưng cho bạn thấy từng bước. Chạy trong container:
 
 ```bash
-curl -v https://example.com
+curl -v -o /dev/null https://example.com
 ```
 
-Trong kết quả, dòng bắt đầu bằng `*` là thông tin kết nối, `>` là thứ bạn gửi, `<` là thứ server trả. Tìm dòng thuộc bước 2, 3, 4, 5 và 6 ở trên.
+Dòng bắt đầu bằng `*` là thông tin kết nối, `>` là thứ bạn gửi, `<` là thứ server trả. Kết quả của bạn sẽ có các dòng tương tự (đã rút gọn, IP và phiên bản có thể khác):
 
-Đo thời gian từng bước:
+```
+* Host example.com:443 was resolved.
+*   Trying <địa chỉ IP>:443...
+* Connected to example.com (<địa chỉ IP>) port 443
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+* TLSv1.3 (IN), TLS handshake, Certificate (11):
+* SSL connection using TLSv1.3 / ...
+> GET / HTTP/2
+> Host: example.com
+< HTTP/2 200
+< content-type: text/html
+```
+
+**Bài 1.** Chép các dòng trên máy bạn và ghi số bước (2 đến 6) bên cạnh từng dòng.
+
+**Bài 2.** Đo thời gian từng bước:
 
 ```bash
 curl -s -o /dev/null -w 'DNS: %{time_namelookup}s\nTCP: %{time_connect}s\nTLS: %{time_appconnect}s\nTong: %{time_total}s\n' https://example.com
 ```
 
-Các số này cộng dồn từ lúc bắt đầu. Thời gian riêng cho TLS bằng dòng TLS trừ dòng TCP.
+Các số này cộng dồn từ lúc bắt đầu. Thời gian riêng cho TLS bằng dòng TLS trừ dòng TCP. Bước nào tốn thời gian nhất?
 
-**Tự kiểm tra:** đóng tài liệu, viết lại 7 bước bằng lời của bạn. So lại và ghi chỗ bị thiếu.
+**Bài 3.** Làm hỏng từng bước và xem lỗi thay đổi ra sao:
+
+```bash
+curl https://khong-ton-tai.invalid      # hỏng ở bước 2
+curl http://127.0.0.1:9999              # hỏng ở bước 3
+curl https://expired.badssl.com         # hỏng ở bước 4: chứng chỉ hết hạn
+curl -I https://example.com/khong-co    # kết nối tốt, xem mã trạng thái ở bước 6
+```
+
+Ghi lại mỗi lệnh báo lỗi gì. Khi đi làm, chỉ cần đọc thông báo lỗi là bạn biết nên tìm nguyên nhân ở bước nào.
+
+**Góc nhìn bảo mật:** `curl -k` bỏ qua kiểm tra chứng chỉ, tương tự `rejectUnauthorized: false` trong Node.js hoặc một `TrustManager` chấp nhận mọi chứng chỉ trong Java. Code chạy thật mà có những thứ này thì kẻ đứng giữa có thể giả làm server. Đây là lỗi bạn sẽ gặp khi review code.
+
+### 1.5 Phòng TryHackMe (45 phút)
+
+Trong path Pre Security, làm **Client-Server Basics** và **What is Networking?**. Làm không kịp thì để sang buổi 5.
+
+### 1.6 Tự kiểm tra (15 phút)
+
+Đóng tài liệu và viết ra giấy:
+
+1. Bảy bước từ lúc nhấn Enter tới khi trang hiện ra.
+2. `Could not resolve host` là hỏng ở bước nào? `Connection refused` hoặc `Couldn't connect to server` là hỏng ở bước nào?
+3. "Tường lửa tầng 7" thấy được gì mà "tường lửa tầng 4" không thấy?
+
+<details><summary>Đáp án</summary>
+
+1. Xem lại mục 1.2.
+2. Bước 2 (DNS). Bước 3 (TCP).
+3. Nội dung HTTP như đường dẫn, header và body. Với HTTPS, nó phải được cấu hình để giải mã thì mới đọc được.
+
+</details>
 
 ---
 
