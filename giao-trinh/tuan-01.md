@@ -33,13 +33,15 @@ Phòng TryHackMe viết bằng tiếng Anh. Hãy đọc bài ở đây trước,
 
 Lab là một container Ubuntu chạy trên Docker Desktop. Bạn không cần cài Ubuntu vào Windows.
 
-**Bước 1: Cài Docker Desktop.** Đã có Docker chạy được thì sang bước 2. Mở PowerShell bằng quyền Administrator:
+**Bước 1: Cài Docker Desktop.** Đã có Docker chạy được thì giữ nguyên và sang bước 2.
 
-```powershell
-wsl --install --no-distribution
-```
+Docker cần một máy ảo Linux nhỏ để chạy container. Khóa này dùng **Docker VMM**, có sẵn trong Docker Desktop từ bản 4.101 cho máy x86. Không cần cài Hyper-V hay WSL 2.
 
-Lệnh này bật WSL 2 để Docker dùng làm nền, không cài Ubuntu. Khởi động lại máy, rồi cài Docker Desktop từ [trang chính thức](https://docs.docker.com/desktop/setup/install/windows-install/). Nếu được hỏi, chọn WSL 2.
+1. Mở "Turn Windows features on or off", bật **Windows Hypervisor Platform** và **Virtual Machine Platform**, rồi khởi động lại máy.
+2. Cài bản mới nhất từ [trang chính thức](https://docs.docker.com/desktop/setup/install/windows-install/).
+3. Vào **Settings > General**, chọn Docker VMM nếu chưa được chọn.
+
+Không thấy lựa chọn Docker VMM, hoặc bước 5 báo lỗi `iptables`? Hãy dùng WSL 2: chạy `wsl --install --no-distribution` trong PowerShell quyền Administrator, khởi động lại, rồi chọn WSL 2 trong Settings. Lệnh này không cài Ubuntu. Chọn xong rồi mới tạo container, vì khi đổi có thể bạn phải tạo lại `lab`.
 
 **Bước 2: Kiểm tra Docker.** Mở Docker Desktop, chờ nó khởi động xong, rồi chạy trong PowerShell:
 
