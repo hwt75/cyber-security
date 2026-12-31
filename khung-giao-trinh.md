@@ -7,8 +7,19 @@ Mỗi tuần 5 buổi, mỗi buổi 4 giờ. Số tuần là ước lượng và
 - Thêm 2 tuần nền tảng, từ 24 lên 26 tuần. Mạng được dạy trong 2 tuần, và có thêm một tuần học khái niệm bảo mật web trước khi tập tấn công.
 - Bài học chính viết bằng tiếng Việt, đủ để học mà không cần đọc nguồn tiếng Anh. Mỗi tuần có bảng thuật ngữ, vì công việc AppSec vẫn cần đọc tài liệu tiếng Anh.
 - Ví dụ code dùng Java Spring Boot và Node.js.
-- Lab chạy trên Windows 11 với WSL2 và Docker, vừa với máy 16 GB RAM.
+- Lab chạy trong container Ubuntu trên Docker Desktop (Windows 11, 16 GB RAM), không cài Ubuntu vào Windows.
 - Chưa cần mua gì ngoài TryHackMe Premium. Việc mua công cụ hoặc thi chứng chỉ được xem xét sau kiểm tra giữa kỳ 2.
+
+## Môi trường lab
+
+Container `lab` tạo ở [tuần 1](giao-trinh/tuan-01.md) dùng được cho hầu hết khóa học. Các phần cần làm khác:
+
+| Tuần | Vấn đề | Cách làm |
+|---|---|---|
+| 2 | Wireshark cần giao diện đồ họa | Bắt gói bằng `tcpdump -w` trong lab, chép ra bằng `docker cp`, mở bằng Wireshark trên Windows |
+| 3 | Container không có systemd, nên `systemctl` không chạy | Bật SSH bằng `service ssh start`. Phần systemd học qua máy ảo của TryHackMe |
+| 4 trở đi | Burp Suite cần giao diện đồ họa; Juice Shop là container riêng | Cài Burp trên Windows. Juice Shop chỉ công bố cổng ở `127.0.0.1` |
+| 20 | Build image và chạy Kubernetes | Chạy từ Windows bằng Docker Desktop, không chạy bên trong `lab` |
 
 ## Giai đoạn 1: Nền tảng và bảo mật web (tuần 1–14)
 

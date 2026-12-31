@@ -20,20 +20,35 @@ Phòng TryHackMe viết bằng tiếng Anh. Hãy đọc bài ở đây trước,
 
 ## Chuẩn bị (khoảng 30 phút)
 
-Mở PowerShell bằng quyền Administrator trên Windows 11:
+Lab chạy trong một container Ubuntu trên Docker Desktop, không cần cài Ubuntu vào Windows. Mở PowerShell và tạo container tên `lab`:
 
 ```powershell
-wsl --install -d Ubuntu
+docker run -it --name lab --hostname lab --cap-add=NET_ADMIN --cap-add=NET_RAW ubuntu:24.04 bash
 ```
 
-Khởi động lại máy nếu được yêu cầu, mở Ubuntu, tạo tài khoản, rồi chạy:
+Hai tùy chọn `--cap-add` cho phép dùng `iptables` và `tcpdump` bên trong container. Không có `NET_ADMIN`, bài tường lửa ở buổi 3 sẽ báo lỗi quyền.
+
+Dấu nhắc đổi thành `root@lab` là bạn đã ở trong container. Cài công cụ:
 
 ```bash
-sudo apt update
-sudo apt install -y nmap dnsutils tcpdump netcat-openbsd iproute2 iptables iputils-ping curl python3
+apt update
+apt install -y sudo nmap dnsutils tcpdump netcat-openbsd iproute2 iptables iputils-ping curl python3 procps nano less
 ```
 
-Mọi lệnh trong tuần này chạy trong cửa sổ Ubuntu. Nếu đã có WSL thì chỉ cần chạy phần `apt`.
+Cách dùng hằng ngày, chạy trong PowerShell:
+
+| Việc | Lệnh |
+|---|---|
+| Bật lại lab | `docker start lab` |
+| Mở một cửa sổ vào lab | `docker exec -it lab bash` |
+| Tắt lab | `docker stop lab` |
+| Chép file từ lab ra Windows | `docker cp lab:/root/ten-file .` |
+
+- Gõ `exit` ở cửa sổ đầu tiên (cửa sổ `docker run`) sẽ tắt cả lab. Từ lần sau, hãy dùng `docker start` rồi `docker exec`.
+- Tắt lab không mất file hay công cụ đã cài, nhưng các chương trình đang chạy sẽ dừng.
+- `docker rm lab` **xóa hết** dữ liệu bên trong. Hãy chép bài làm ra ngoài trước.
+
+**Mọi lệnh `bash` trong tuần này chạy bên trong container**, trừ khi bài ghi là PowerShell.
 
 ---
 
@@ -122,7 +137,9 @@ ip route          # dòng "default via" là gateway, cửa ra khỏi mạng
 curl -s https://ifconfig.me; echo   # IP công khai của bạn
 ```
 
-Hai địa chỉ IP khác nhau. Giải thích vì sao bằng một câu.
+Địa chỉ trong container thường có dạng `172.17.0.x`, thuộc dải nội bộ `172.16.0.0/12`. Đó là mạng riêng do Docker tạo ra. Giờ chạy `ipconfig` trong PowerShell để xem địa chỉ của Windows, thường là `192.168.x.x`.
+
+Bạn có ba địa chỉ khác nhau. Gói tin từ lab ra Internet đi qua NAT hai lần: Docker đổi sang địa chỉ của máy bạn, rồi router đổi sang địa chỉ công khai. Hãy vẽ đường đi đó ra giấy.
 
 **Bài tập (làm bằng tay trước):**
 
@@ -180,7 +197,9 @@ Máy bạn → Server:  ACK       "Bắt đầu nhé"
 
 ### Thực hành
 
-Cửa sổ 1, chạy một web server chỉ nghe trên máy bạn. Chạy trong thư mục trống, vì server này hiển thị mọi file trong thư mục hiện tại:
+Mở ba cửa sổ PowerShell, mỗi cửa sổ vào lab bằng `docker exec -it lab bash`.
+
+Cửa sổ 1, chạy một web server chỉ nghe bên trong container. Chạy trong thư mục trống, vì server này hiển thị mọi file trong thư mục hiện tại:
 
 ```bash
 mkdir -p ~/lab-tuan1 && cd ~/lab-tuan1
@@ -207,7 +226,7 @@ sudo iptables -D INPUT -p tcp --dport 8082 -j DROP    # nhớ gỡ luật
 
 Kết quả mong đợi là `open`, `closed`, `filtered`. Đối chiếu với bảng ở trên.
 
-Nhìn tận mắt ba bước bắt tay. Cửa sổ 2 chạy lệnh dưới đây, sau đó mở cửa sổ 3 và chạy `curl http://127.0.0.1:8080/`:
+Nhìn tận mắt ba bước bắt tay. Cửa sổ 2 chạy lệnh dưới đây, sau đó sang cửa sổ 3 và chạy `curl http://127.0.0.1:8080/`:
 
 ```bash
 sudo tcpdump -i lo -nn 'tcp port 8080' -c 12
@@ -215,7 +234,9 @@ sudo tcpdump -i lo -nn 'tcp port 8080' -c 12
 
 Ba dòng đầu có `Flags [S]`, `[S.]`, `[.]`. Đó là SYN, SYN-ACK, ACK.
 
-**Quan trọng về `--bind`:** `127.0.0.1` chỉ cho máy này truy cập, `0.0.0.0` nhận kết nối từ mọi card mạng. Docker cũng vậy: `-p 3306:3306` mặc định mở trên mọi card mạng, còn `-p 127.0.0.1:3306:3306` chỉ mở cho máy bạn. Hãy xem lại các file `docker-compose.yml` bạn từng viết.
+**Thử nghiệm về `--bind`:** khi server ở cửa sổ 1 vẫn chạy, mở `http://localhost:8080` bằng trình duyệt trên Windows. Trang không mở được, dù `curl` trong container chạy tốt. `127.0.0.1` của container và của Windows là hai nơi khác nhau, và container `lab` cũng chưa công bố cổng nào ra ngoài.
+
+`127.0.0.1` chỉ nhận kết nối từ chính máy (hoặc container) đó, còn `0.0.0.0` nhận từ mọi card mạng. Khi công bố cổng của container ra máy thật cũng cần cẩn thận: `-p 3306:3306` mặc định mở trên mọi card mạng, còn `-p 127.0.0.1:3306:3306` chỉ mở cho máy bạn. Hãy xem lại các file `docker-compose.yml` bạn từng viết.
 
 > Chỉ quét máy của bạn hoặc lab được phép. Quét hệ thống của người khác khi chưa được đồng ý có thể vi phạm pháp luật.
 
@@ -277,7 +298,9 @@ Ping dùng ICMP, không dùng cổng. Vì vậy, ping được không chứng mi
 
 ### Sản phẩm tuần 1: Phiếu chẩn đoán
 
-Tự tạo ba lỗi trên máy bạn, rồi ghi lại triệu chứng, lệnh đã dùng và kết luận:
+Tự tạo ba lỗi, rồi ghi lại triệu chứng, lệnh đã dùng và kết luận:
+
+Làm cả ba bên trong container `lab`:
 
 1. Tắt web server ở cổng 8080 rồi truy cập.
 2. Dùng `iptables` chặn cổng 8080 khi server vẫn chạy. Nhớ gỡ luật sau khi xong.
